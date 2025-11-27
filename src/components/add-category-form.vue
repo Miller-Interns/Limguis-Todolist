@@ -1,0 +1,25 @@
+<template>
+    <div class="add-category">
+        <AddForm
+            placeholder="New list title"
+            button-text="Add"
+            :on-add="(title) => todoStore.addCategory(title)" />
+    </div>
+</template>
+
+<script setup lang="ts">
+import { useTodo } from "@/composables/useTodo";
+import AddForm from "./AddForm.vue";
+
+const todoStore = useTodo();
+</script>
+
+<style scoped>
+.add-category {
+    border: 1px dashed #ccc;
+    padding: 1rem;
+    margin: 0.5rem;
+    /* min-width: 200px; */
+    width: 100%;
+}
+</style>

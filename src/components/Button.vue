@@ -2,7 +2,7 @@
     <button
         :class="['button', variant ? `button--${variant}` : '', customClass]"
         @click="$emit('click')">
-        <img v-if="iconSrc" :src="iconSrc" alt="icon" class="button__icon" />
+        <slot name="icon"></slot>
         <span v-if="text" class="button__text">{{ text }}</span>
     </button>
 </template>
@@ -10,7 +10,6 @@
 <script setup lang="ts">
 defineProps<{
     text?: string | null;
-    iconSrc?: string | null;
     variant?: string;
     customClass?: string;
 }>();
@@ -51,9 +50,14 @@ defineEmits<{
     background-color: #545b62;
 }
 
-.button__icon {
-    width: 20px;
-    height: 20px;
-    margin-right: 8px;
+.button--icon {
+    background: none;
+    border: none;
+    cursor: pointer;
+    margin-left: 0.5rem;
+}
+
+.button__text {
+    margin-left: 8px;
 }
 </style>
