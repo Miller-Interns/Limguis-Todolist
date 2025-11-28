@@ -41,20 +41,4 @@ const sortedCategories = computed(() => {
     gap: 1rem;
     margin: 2rem 0;
 }
-
-@media (max-width: 768px) {
-    .todo-board {
-        padding: 1rem;
-    }
-
-    .categories-list {
-        gap: 1rem;
-    }
-}
-
-@media (max-width: 480px) {
-    .todo-board {
-        padding: 0.5rem;
-    }
-}
 </style>

@@ -8,8 +8,7 @@
             v-else
             v-model="editTitle"
             customClass="title"
-            @enter="saveEdit"
-            @blur="" />
+            @enter="saveEdit" />
         <TodoItemActions
             :is-editing="isEditing"
             @start-edit="startEdit"
@@ -23,6 +22,7 @@
 import { ref } from "vue";
 import { TodoItem } from "@/Types/TodoItem";
 import { useTodo } from "@/composables/useTodo";
+import { useEditable } from "@/composables/useEditable";
 import Field from "./Field.vue";
 import TodoItemActions from "./TodoItemActions.vue";
 
@@ -35,35 +35,16 @@ const props = defineProps<Props>();
 
 const todoStore = useTodo();
 
-const isEditing = ref(false);
-const editTitle = ref("");
-
-const startEdit = () => {
-    isEditing.value = true;
-    editTitle.value = props.item.title;
-};
-
-const saveEdit = () => {
-    if (editTitle.value.trim()) {
-        todoStore.editItem(
-            props.categoryId,
-            props.item.id,
-            editTitle.value.trim()
-        );
-    }
-    isEditing.value = false;
-};
-
-const cancelEdit = () => {
-    isEditing.value = false;
-};
+const { isEditing, editTitle, startEdit, saveEdit, cancelEdit, deleteItem } =
+    useEditable(
+        props.item.title,
+        (newTitle) =>
+            todoStore.editItem(props.categoryId, props.item.id, newTitle),
+        () => todoStore.deleteItem(props.categoryId, props.item.id)
+    );
 
 const toggleDone = () => {
     todoStore.toggleDone(props.categoryId, props.item.id);
-};
-
-const deleteItem = () => {
-    todoStore.deleteItem(props.categoryId, props.item.id);
 };
 </script>
 

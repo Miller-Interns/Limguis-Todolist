@@ -6,13 +6,12 @@
                 v-else
                 v-model="editTitle"
                 customClass="category-title-input"
-                @enter="saveEdit"
-                @blur="" />
+                @enter="saveEdit" />
             <TodoItemActions
                 :is-editing="isEditing"
                 @start-edit="startEdit"
                 @save-edit="saveEdit"
-                @delete-item="deleteCategory"
+                @delete-item="deleteItem"
                 @cancel-edit="cancelEdit" />
         </div>
         <div class="items">
@@ -30,6 +29,7 @@
 import { computed, ref } from "vue";
 import { TodoCategory } from "@/Types/TodoCategory";
 import { useTodo } from "@/composables/useTodo";
+import { useEditable } from "@/composables/useEditable";
 import TodoItem from "./todo-item.vue";
 import AddItemForm from "./add-item-form.vue";
 import Field from "./Field.vue";
@@ -43,32 +43,16 @@ const props = defineProps<Props>();
 
 const todoStore = useTodo();
 
-const isEditing = ref(false);
-const editTitle = ref("");
+const { isEditing, editTitle, startEdit, saveEdit, cancelEdit, deleteItem } =
+    useEditable(
+        props.category.title,
+        (newTitle) => todoStore.editCategory(props.category.id, newTitle),
+        () => todoStore.deleteCategory(props.category.id)
+    );
 
 const sortedItems = computed(() => {
     return [...props.category.items].sort((a, b) => a.order - b.order);
 });
-
-const startEdit = () => {
-    isEditing.value = true;
-    editTitle.value = props.category.title;
-};
-
-const saveEdit = () => {
-    if (editTitle.value.trim()) {
-        todoStore.editCategory(props.category.id, editTitle.value.trim());
-    }
-    isEditing.value = false;
-};
-
-const cancelEdit = () => {
-    isEditing.value = false;
-};
-
-const deleteCategory = () => {
-    todoStore.deleteCategory(props.category.id);
-};
 </script>
 
 <style scoped>
