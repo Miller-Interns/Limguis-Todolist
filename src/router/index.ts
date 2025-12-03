@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import HomePage from '@/views/HomePage.vue';
-import ToDoListPage from '@/views/ToDoListPage.vue';
+import HomePage from '@/views/home-page.vue';
+import ToDoListPage from '@/views/todolist-page.vue';
 
 const enum RouteNames {
 	HomePage = 'homepage',
