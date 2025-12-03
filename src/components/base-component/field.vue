@@ -1,5 +1,6 @@
 <template>
 	<input
+		ref="inputRef"
 		:value="modelValue"
 		@input="
 			$emit('update:modelValue', ($event.target as HTMLInputElement).value)
@@ -12,7 +13,9 @@
 </template>
 
 <script setup lang="ts">
-	import { computed } from 'vue';
+	import { computed, ref } from 'vue';
+
+	const inputRef = ref<HTMLInputElement>();
 
 	const props = defineProps<{
 		modelValue: string;
@@ -33,6 +36,10 @@
 		enter: [];
 		blur: [];
 	}>();
+
+	defineExpose({
+		focus: () => inputRef.value?.focus(),
+	});
 </script>
 
 <style scoped>

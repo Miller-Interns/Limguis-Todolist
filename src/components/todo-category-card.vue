@@ -3,6 +3,7 @@
 		<div class="category-header">
 			<h3 v-if="!isEditing">{{ category.title }}</h3>
 			<Field
+				ref="fieldRef"
 				v-else
 				v-model="editTitle"
 				customClass="category-title-input"
@@ -10,12 +11,15 @@
 			/>
 			<TodoItemActions
 				:is-editing="isEditing"
+				:can-save="!isDuplicate"
 				@start-edit="startEdit"
 				@save-edit="saveEdit"
 				@delete-item="showDeleteModal"
 				@cancel-edit="cancelEdit"
 			/>
 		</div>
+
+		<p v-if="isDuplicate" class="warning">Title already exists</p>
 
 		<add-item-form :category-id="category.id" />
 		<div class="items">
@@ -36,7 +40,7 @@
 </template>
 
 <script setup lang="ts">
-	import { computed, ref } from 'vue';
+	import { computed, ref, nextTick } from 'vue';
 	import { TodoCategory } from '@/Types/TodoCategory';
 	import { useTodo } from '@/composables/useTodo';
 	import { useEditable } from '@/composables/useEditable';
@@ -54,13 +58,37 @@
 
 	const todoStore = useTodo();
 
-	const { isEditing, editTitle, startEdit, saveEdit, cancelEdit } = useEditable(
+	const {
+		isEditing,
+		editTitle,
+		startEdit: originalStartEdit,
+		saveEdit,
+		cancelEdit,
+	} = useEditable(
 		computed(() => props.category.title),
 		(newTitle) => todoStore.editCategory(props.category.id, newTitle),
 		() => todoStore.deleteCategory(props.category.id)
 	);
 
+	const fieldRef = ref();
+
+	const startEdit = () => {
+		originalStartEdit();
+		nextTick(() => {
+			fieldRef.value?.focus();
+		});
+	};
+
 	const isModalVisible = ref(false);
+
+	const isDuplicate = computed(() => {
+		if (!isEditing.value) return false;
+		return todoStore.categories.some(
+			(cat) =>
+				cat.id !== props.category.id &&
+				cat.title.toLowerCase() === editTitle.value.toLowerCase()
+		);
+	});
 
 	const showDeleteModal = () => {
 		isModalVisible.value = true;
@@ -121,5 +149,11 @@
 
 	.items {
 		margin: 1rem 0;
+	}
+
+	.warning {
+		color: red;
+		font-size: 0.875rem;
+		margin: 0;
 	}
 </style>

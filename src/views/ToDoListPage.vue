@@ -1,6 +1,6 @@
 <template>
 	<div class="todo-board">
-		<Button text="Back" @click="goToHomePage" variant="secondary" />
+		<Button text="Back" @click="goToHomePage" customClass="back-btn" />
 		<PageTitle>TODO LIST</PageTitle>
 
 		<add-category-form />
@@ -49,5 +49,13 @@
 		flex-direction: column;
 		gap: 1rem;
 		margin: 2rem 0;
+	}
+
+	
+	:deep(.back-btn) {
+		background-color: #ccc;
+	}
+	:deep(.back-btn:hover) {
+		background-color: #bbb;
 	}
 </style>

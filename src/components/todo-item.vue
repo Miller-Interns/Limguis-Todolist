@@ -1,17 +1,27 @@
 <template>
 	<div class="todo-item">
-		<input type="checkbox" :checked="item.done" @change="toggleDone" />
-		<span v-if="!isEditing" class="title" :class="{ done: item.done }">{{
-			item.title
-		}}</span>
-		<Field v-else v-model="editTitle" customClass="title" @enter="saveEdit" />
-		<TodoItemActions
-			:is-editing="isEditing"
-			@start-edit="startEdit"
-			@save-edit="saveEdit"
-			@delete-item="showDeleteModal"
-			@cancel-edit="cancelEdit"
-		/>
+		<div class="item-content">
+			<input type="checkbox" :checked="item.done" @change="toggleDone" />
+			<span v-if="!isEditing" class="title" :class="{ done: item.done }">{{
+				item.title
+			}}</span>
+			<Field
+				ref="fieldRef"
+				v-else
+				v-model="editTitle"
+				customClass="title"
+				@enter="saveEdit"
+			/>
+			<TodoItemActions
+				:is-editing="isEditing"
+				:can-save="!isDuplicate"
+				@start-edit="startEdit"
+				@save-edit="saveEdit"
+				@delete-item="showDeleteModal"
+				@cancel-edit="cancelEdit"
+			/>
+		</div>
+		<p v-if="isDuplicate" class="warning">Title already exists</p>
 		<WarningModal
 			:is-visible="isModalVisible"
 			message="Are you sure you want to delete this item?"
@@ -22,7 +32,7 @@
 </template>
 
 <script setup lang="ts">
-	import { ref, computed } from 'vue';
+	import { ref, computed, nextTick } from 'vue';
 	import { TodoItem } from '@/Types/TodoItem';
 	import { useTodo } from '@/composables/useTodo';
 	import { useEditable } from '@/composables/useEditable';
@@ -39,13 +49,40 @@
 
 	const todoStore = useTodo();
 
-	const { isEditing, editTitle, startEdit, saveEdit, cancelEdit } = useEditable(
+	const {
+		isEditing,
+		editTitle,
+		startEdit: originalStartEdit,
+		saveEdit,
+		cancelEdit,
+	} = useEditable(
 		computed(() => props.item.title),
 		(newTitle) => todoStore.editItem(props.categoryId, props.item.id, newTitle),
 		() => todoStore.deleteItem(props.categoryId, props.item.id)
 	);
 
+	const fieldRef = ref();
+
+	const startEdit = () => {
+		originalStartEdit();
+		nextTick(() => {
+			fieldRef.value?.focus();
+		});
+	};
+
 	const isModalVisible = ref(false);
+
+	const isDuplicate = computed(() => {
+		if (!isEditing.value) return false;
+		const category = todoStore.getCategoryById(props.categoryId);
+		return category
+			? category.items.some(
+					(item) =>
+						item.id !== props.item.id &&
+						item.title.toLowerCase() === editTitle.value.toLowerCase()
+				)
+			: false;
+	});
 
 	const showDeleteModal = () => {
 		isModalVisible.value = true;
@@ -68,8 +105,13 @@
 <style scoped>
 	.todo-item {
 		display: flex;
-		align-items: flex-start;
+		flex-direction: column;
 		margin: 0.5rem 0;
+	}
+
+	.item-content {
+		display: flex;
+		align-items: flex-start;
 	}
 
 	input[type='checkbox'] {
@@ -89,5 +131,11 @@
 
 	.done {
 		text-decoration: line-through;
+	}
+
+	.warning {
+		color: red;
+		font-size: 0.875rem;
+		margin: 0;
 	}
 </style>

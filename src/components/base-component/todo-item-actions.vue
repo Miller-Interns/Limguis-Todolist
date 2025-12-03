@@ -1,6 +1,7 @@
 <template>
 	<Button
 		variant="icon"
+		:disabled="isEditing && !canSave"
 		@click="isEditing ? $emit('save-edit') : $emit('start-edit')"
 	>
 		<template #icon>
@@ -26,6 +27,7 @@
 
 	const props = defineProps<{
 		isEditing: boolean;
+		canSave?: boolean;
 	}>();
 
 	const editIcon = computed(() => (props.isEditing ? Save : Pencil));

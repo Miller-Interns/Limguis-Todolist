@@ -2,7 +2,7 @@
 	<div class="container">
 		<h1>{{ name }}</h1>
 		<p>Exercise started on: {{ startDate }}</p>
-		<Button @click="goToApp" variant="primary" text="Go to App" />
+		<Button @click="goToApp" text="Go to App" customClass="app-btn" />
 	</div>
 </template>
 
@@ -41,5 +41,12 @@
 		padding: 10px 20px;
 		font-size: 16px;
 		cursor: pointer;
+	}
+
+	:deep(.app-btn) {
+		background-color: #ccc;
+	}
+	:deep(.app-btn:hover) {
+		background-color: #bbb;
 	}
 </style>

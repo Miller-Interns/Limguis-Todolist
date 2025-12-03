@@ -87,8 +87,16 @@
 		color: #333;
 	}
 
+	.btn-cancel:hover {
+		background: #bbb;
+	}
+
 	.btn-confirm {
-		background: #f44336;
+		background: #007bff;
 		color: white;
+	}
+
+	.btn-confirm:hover {
+		background: #0056b3;
 	}
 </style>
