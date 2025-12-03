@@ -1,39 +1,39 @@
-import { ref } from "vue";
+import { ref, type Ref } from 'vue';
 
 export function useEditable(
-    currentTitle: string,
-    saveCallback: (newTitle: string) => void,
-    deleteCallback: () => void
+	currentTitle: Ref<string>,
+	saveCallback: (newTitle: string) => void,
+	deleteCallback: () => void
 ) {
-    const isEditing = ref(false);
-    const editTitle = ref("");
+	const isEditing = ref(false);
+	const editTitle = ref('');
 
-    const startEdit = () => {
-        isEditing.value = true;
-        editTitle.value = currentTitle;
-    };
+	const startEdit = () => {
+		isEditing.value = true;
+		editTitle.value = currentTitle.value;
+	};
 
-    const saveEdit = () => {
-        if (editTitle.value.trim()) {
-            saveCallback(editTitle.value.trim());
-        }
-        isEditing.value = false;
-    };
+	const saveEdit = () => {
+		if (editTitle.value.trim()) {
+			saveCallback(editTitle.value.trim());
+		}
+		isEditing.value = false;
+	};
 
-    const cancelEdit = () => {
-        isEditing.value = false;
-    };
+	const cancelEdit = () => {
+		isEditing.value = false;
+	};
 
-    const deleteItem = () => {
-        deleteCallback();
-    };
+	const deleteItem = () => {
+		deleteCallback();
+	};
 
-    return {
-        isEditing,
-        editTitle,
-        startEdit,
-        saveEdit,
-        cancelEdit,
-        deleteItem,
-    };
+	return {
+		isEditing,
+		editTitle,
+		startEdit,
+		saveEdit,
+		cancelEdit,
+		deleteItem,
+	};
 }

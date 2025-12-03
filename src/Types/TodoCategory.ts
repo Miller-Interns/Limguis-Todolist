@@ -1,8 +1,8 @@
-import { TodoItem } from "./TodoItem";
+import { TodoItem } from './TodoItem';
 
 export interface TodoCategory {
-    id: string;
-    title: string;
-    items: TodoItem[];
-    order: number;
+	id: string;
+	title: string;
+	items: TodoItem[];
+	order: number;
 }
