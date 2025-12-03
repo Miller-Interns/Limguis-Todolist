@@ -1,7 +1,7 @@
-import { useTodoStore } from "@/stores/todo-store";
+import { useTodoStore } from '@/stores/todo-store';
 
 export function useTodo() {
-    const store = useTodoStore();
-    store.loadFromStorage();
-    return store;
+	const store = useTodoStore();
+	store.loadFromStorage();
+	return store;
 }
